@@ -364,7 +364,7 @@
             color: var(--card-red);
         }
 
-        .card.mid {
+        .mid {
             place-self: center;
             font-size: 1.4rem;
         }
@@ -1184,10 +1184,10 @@
                 if (won) {
                     const credit = 100 * (payoutMultiplier + 1);
                     setWallet(state.wallet + credit);
-                    setStatus("roulette-status", "Gewonnen mit " + rouletteBet.label + " +
+                    setStatus("roulette-status", "Gewonnen mit " + rouletteBet.label + " +" + credit, "ok");
                     blast("#ffcb56", 80);
                 } else {
-                    setStatus("roulette-status", "Verloren: Ergebnis " + (isRed ? "Rot" : "Schwarz"), "bad");
+                    setStatus("roulette-status", "Verloren mit " + rouletteBet.label + " | Ergebnis: " + winningNumber + " (" + colorText + ")", "bad");
                     rumble();
                 }
             }, 3600);
