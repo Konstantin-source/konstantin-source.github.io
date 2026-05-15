@@ -1,1238 +1,1412 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HyperFlux Casino</title>
-    <style>
-        @import url("https://fonts.googleapis.com/css2?family=Audiowide&family=Rajdhani:wght@500;700&display=swap");
-
-        :root {
-            --bg-0: #0b0f2d;
-            --bg-1: #1f0b45;
-            --bg-2: #3f062e;
-            --panel: rgba(10, 14, 34, 0.72);
-            --line: rgba(130, 199, 255, 0.48);
-            --text: #eaf4ff;
-            --aqua: #30e8ff;
-            --gold: #ffcb56;
-            --hot: #ff5f8f;
-            --ok: #92f26f;
-            --bad: #ff5d5d;
-            --card-red: #d7264d;
-            --card-black: #0e0f12;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            color: var(--text);
-            font-family: "Rajdhani", sans-serif;
-            background:
-                radial-gradient(circle at 20% 20%, rgba(88, 220, 255, 0.17), transparent 45%),
-                radial-gradient(circle at 80% 10%, rgba(255, 118, 145, 0.2), transparent 35%),
-                radial-gradient(circle at 70% 80%, rgba(251, 213, 93, 0.14), transparent 45%),
-                linear-gradient(130deg, var(--bg-0), var(--bg-1) 46%, var(--bg-2));
-            overflow-x: hidden;
-            animation: bgShift 14s ease-in-out infinite alternate;
-        }
-
-        @keyframes bgShift {
-            from {
-                filter: hue-rotate(0deg) saturate(1);
-            }
-            to {
-                filter: hue-rotate(30deg) saturate(1.2);
-            }
-        }
-
-        body.rumble {
-            animation: screenRumble 0.22s linear 2;
-        }
-
-        @keyframes screenRumble {
-            0% { transform: translate(0, 0) rotate(0deg); }
-            25% { transform: translate(-2px, 1px) rotate(-0.3deg); }
-            50% { transform: translate(2px, -1px) rotate(0.3deg); }
-            75% { transform: translate(-1px, -2px) rotate(-0.2deg); }
-            100% { transform: translate(0, 0) rotate(0deg); }
-        }
-
-        .spark-layer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 40;
-        }
-
-        .spark {
-            position: absolute;
-            top: -8vh;
-            width: 10px;
-            height: 10px;
-            border-radius: 2px;
-            background: var(--gold);
-            opacity: 0.9;
-            box-shadow: 0 0 16px currentColor;
-            animation: drop linear forwards;
-        }
-
-        @keyframes drop {
-            from {
-                transform: translateY(-10vh) rotate(0deg) scale(0.4);
-                opacity: 1;
-            }
-            to {
-                transform: translateY(110vh) rotate(540deg) scale(1.2);
-                opacity: 0;
-            }
-        }
-
-        .wrap {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 20px 16px 44px;
-        }
-
-        .topbar {
-            border: 1px solid var(--line);
-            border-radius: 20px;
-            backdrop-filter: blur(8px);
-            background: linear-gradient(140deg, rgba(15, 18, 42, 0.82), rgba(35, 15, 49, 0.65));
-            box-shadow: 0 20px 60px rgba(5, 11, 30, 0.4), inset 0 0 40px rgba(88, 220, 255, 0.08);
-            padding: 14px;
-            position: sticky;
-            top: 12px;
-            z-index: 30;
-        }
-
-        .top-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .logo {
-            width: 42px;
-            aspect-ratio: 1;
-            border-radius: 12px;
-            background: conic-gradient(from 40deg, var(--aqua), var(--gold), var(--hot), var(--aqua));
-            box-shadow: 0 0 28px rgba(255, 225, 128, 0.55);
-            animation: logoSpin 5s linear infinite;
-        }
-
-        @keyframes logoSpin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        h1 {
-            margin: 0;
-            font-family: "Audiowide", sans-serif;
-            font-size: clamp(1.35rem, 2.2vw, 2rem);
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            text-shadow: 0 0 16px rgba(94, 244, 255, 0.45);
-        }
-
-        .wallet {
-            display: grid;
-            place-items: center;
-            min-width: 190px;
-            padding: 10px 14px;
-            border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            background: rgba(0, 0, 0, 0.23);
-        }
-
-        .wallet b {
-            font-family: "Audiowide", sans-serif;
-            font-size: 1.4rem;
-            color: var(--gold);
-        }
-
-        .tabs {
-            margin-top: 14px;
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 8px;
-        }
-
-        .tab-btn,
-        .btn {
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            background: linear-gradient(180deg, rgba(101, 224, 255, 0.17), rgba(255, 255, 255, 0.03));
-            color: var(--text);
-            border-radius: 12px;
-            padding: 10px 12px;
-            font-family: inherit;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            cursor: pointer;
-            transition: 180ms ease;
-        }
-
-        .tab-btn:hover,
-        .btn:hover:not(:disabled) {
-            transform: translateY(-2px) scale(1.01);
-            box-shadow: 0 0 24px rgba(88, 220, 255, 0.25);
-            border-color: rgba(111, 235, 255, 0.75);
-        }
-
-        .tab-btn.active {
-            background: linear-gradient(180deg, rgba(255, 204, 110, 0.34), rgba(255, 120, 188, 0.11));
-            border-color: rgba(255, 212, 120, 0.88);
-            color: #fff8e0;
-            box-shadow: 0 0 24px rgba(255, 193, 88, 0.35);
-        }
-
-        .view {
-            display: none;
-            margin-top: 18px;
-            border: 1px solid var(--line);
-            border-radius: 24px;
-            padding: 18px;
-            background: var(--panel);
-            backdrop-filter: blur(8px);
-            box-shadow: inset 0 0 30px rgba(68, 192, 255, 0.08), 0 18px 46px rgba(8, 12, 31, 0.45);
-            transform-origin: center top;
-        }
-
-        .view.active {
-            display: block;
-            animation: viewIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes viewIn {
-            from {
-                opacity: 0;
-                transform: translateY(16px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .title {
-            margin: 0;
-            font-family: "Audiowide", sans-serif;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            font-size: clamp(1.2rem, 1.9vw, 1.6rem);
-        }
-
-        .sub {
-            margin: 6px 0 14px;
-            opacity: 0.86;
-            letter-spacing: 0.03em;
-        }
-
-        .panel-grid {
-            display: grid;
-            grid-template-columns: 1.35fr 2fr;
-            gap: 14px;
-        }
-
-        .panel {
-            border: 1px solid rgba(255, 255, 255, 0.17);
-            border-radius: 16px;
-            padding: 12px;
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .stack {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .setup-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-            margin-top: 10px;
-        }
-
-        .input {
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            border-radius: 10px;
-            background: rgba(0, 0, 0, 0.25);
-            color: var(--text);
-            padding: 9px 11px;
-            font-family: inherit;
-            min-width: 240px;
-        }
-
-        .btn {
-            min-width: 105px;
-        }
-
-        .btn.action {
-            background: linear-gradient(180deg, rgba(75, 245, 185, 0.32), rgba(50, 153, 128, 0.12));
-            border-color: rgba(107, 255, 194, 0.65);
-        }
-
-        .btn.warn {
-            background: linear-gradient(180deg, rgba(255, 134, 134, 0.3), rgba(186, 70, 103, 0.12));
-            border-color: rgba(255, 112, 112, 0.74);
-        }
-
-        .btn.gold {
-            background: linear-gradient(180deg, rgba(255, 214, 118, 0.35), rgba(156, 100, 21, 0.12));
-            border-color: rgba(255, 220, 142, 0.88);
-        }
-
-        .btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .status {
-            margin-top: 10px;
-            font-weight: 700;
-            min-height: 22px;
-            letter-spacing: 0.04em;
-        }
-
-        .status.ok {
-            color: var(--ok);
-            text-shadow: 0 0 16px rgba(146, 242, 111, 0.45);
-        }
-
-        .status.bad {
-            color: var(--bad);
-            text-shadow: 0 0 16px rgba(255, 77, 77, 0.45);
-        }
-
-        .status.hot {
-            color: var(--gold);
-            text-shadow: 0 0 16px rgba(255, 211, 91, 0.45);
-        }
-
-        .cards {
-            min-height: 118px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: flex-start;
-            perspective: 900px;
-        }
-
-        .card {
-            width: 72px;
-            height: 102px;
-            border-radius: 10px;
-            background: #f4f7ff;
-            color: var(--card-black);
-            border: 1px solid rgba(20, 28, 45, 0.2);
-            display: grid;
-            grid-template-rows: auto 1fr auto;
-            padding: 5px 6px;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
-            transform: translateY(10px) rotate(-7deg);
-            opacity: 0;
-            animation: dealIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            font-size: 0.95rem;
-            font-weight: 700;
-        }
-
-        @keyframes dealIn {
-            to {
-                opacity: 1;
-                transform: translateY(0) rotate(0deg);
-            }
-        }
-
-        .card.red {
-            color: var(--card-red);
-        }
-
-        .mid {
-            place-self: center;
-            font-size: 1.4rem;
-        }
-
-        .card.back {
-            background: linear-gradient(145deg, #171a2f, #2e1453);
-            border-color: rgba(138, 101, 255, 0.5);
-            color: #c7b2ff;
-            display: grid;
-            place-items: center;
-            font-family: "Audiowide", sans-serif;
-        }
-
-        .bj-table {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 10px;
-        }
-
-        .seat {
-            border-radius: 14px;
-            padding: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(0, 0, 0, 0.2);
-            transition: 180ms ease;
-        }
-
-        .seat.active {
-            border-color: rgba(77, 242, 245, 0.86);
-            box-shadow: 0 0 22px rgba(70, 232, 255, 0.3);
-            transform: translateY(-2px);
-        }
-
-        .seat.done {
-            opacity: 0.72;
-        }
-
-        .seat.win {
-            border-color: rgba(255, 214, 110, 0.9);
-            box-shadow: 0 0 22px rgba(255, 214, 110, 0.3);
-        }
-
-        .seat.lose {
-            border-color: rgba(255, 102, 118, 0.9);
-        }
-
-        .seat h4 {
-            margin: 0 0 4px;
-            font-size: 1.02rem;
-        }
-
-        .seat small {
-            opacity: 0.76;
-            letter-spacing: 0.04em;
-        }
-
-        .slot-board {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
-            max-width: 520px;
-            margin: 4px auto 10px;
-        }
-
-        .reel {
-            height: 160px;
-            border: 1px solid rgba(255, 255, 255, 0.32);
-            border-radius: 14px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.25));
-            overflow: hidden;
-            position: relative;
-            box-shadow: inset 0 0 24px rgba(255, 211, 106, 0.2);
-        }
-
-        .reel-track {
-            position: absolute;
-            inset: 0;
-            display: grid;
-            align-content: start;
-            transition: transform 1.8s cubic-bezier(0.08, 0.64, 0.2, 1);
-        }
-
-        .slot-item {
-            height: 160px;
-            display: grid;
-            place-items: center;
-            font-size: 3rem;
-            font-family: "Audiowide", sans-serif;
-            text-shadow: 0 0 16px rgba(255, 213, 110, 0.32);
-        }
-
-        .roulette-stage {
-            display: grid;
-            grid-template-columns: minmax(220px, 300px) 1fr;
-            align-items: center;
-            gap: 18px;
-        }
-
-        .wheel-wrap {
-            aspect-ratio: 1;
-            border-radius: 50%;
-            padding: 14px;
-            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.26), rgba(0, 0, 0, 0.22));
-            border: 1px solid rgba(255, 255, 255, 0.35);
-        }
-
-        .wheel {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            border: 3px solid rgba(255, 255, 255, 0.64);
-            background:
-                conic-gradient(
-                    #eb2d4b 0 18deg,
-                    #171b24 18deg 36deg,
-                    #eb2d4b 36deg 54deg,
-                    #171b24 54deg 72deg,
-                    #eb2d4b 72deg 90deg,
-                    #171b24 90deg 108deg,
-                    #eb2d4b 108deg 126deg,
-                    #171b24 126deg 144deg,
-                    #eb2d4b 144deg 162deg,
-                    #171b24 162deg 180deg,
-                    #eb2d4b 180deg 198deg,
-                    #171b24 198deg 216deg,
-                    #eb2d4b 216deg 234deg,
-                    #171b24 234deg 252deg,
-                    #eb2d4b 252deg 270deg,
-                    #171b24 270deg 288deg,
-                    #eb2d4b 288deg 306deg,
-                    #171b24 306deg 324deg,
-                    #eb2d4b 324deg 342deg,
-                    #171b24 342deg 360deg
-                );
-            transform: rotate(0deg);
-            transition: transform 3.6s cubic-bezier(0.09, 0.78, 0.18, 1);
-            position: relative;
-        }
-
-        .wheel-ball {
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            top: 8%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: radial-gradient(circle at 30% 30%, #ffffff, #b5dcff);
-            box-shadow: 0 0 10px rgba(170, 220, 255, 0.95);
-            z-index: 3;
-        }
-
-        .wheel-ball.rolling {
-            animation: ballSpin 1s linear infinite;
-        }
-
-        @keyframes ballSpin {
-            from {
-                transform: translateX(-50%) rotate(0deg) translateY(-8px);
-            }
-            to {
-                transform: translateX(-50%) rotate(360deg) translateY(-8px);
-            }
-        }
-
-        .roulette-bets {
-            display: grid;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .roulette-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .roulette-last {
-            margin-top: 10px;
-            font-weight: 700;
-            opacity: 0.9;
-        }
-
-        .wheel::after {
-            content: "";
-            position: absolute;
-            width: 22%;
-            aspect-ratio: 1;
-            border-radius: 50%;
-            inset: 39%;
-            background: radial-gradient(circle, #fff2bf, #b06f26);
-            box-shadow: 0 0 24px rgba(255, 223, 141, 0.65);
-        }
-
-        .wheel-pointer {
-            width: 0;
-            height: 0;
-            border-left: 14px solid transparent;
-            border-right: 14px solid transparent;
-            border-bottom: 24px solid var(--gold);
-            margin: 0 auto 8px;
-            filter: drop-shadow(0 0 8px rgba(255, 205, 99, 0.7));
-        }
-
-        .dice-stage {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
-        }
-
-        .die {
-            height: 130px;
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            display: grid;
-            place-items: center;
-            font-size: 3rem;
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.25));
-            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.07);
-            transform-style: preserve-3d;
-        }
-
-        .die.roll {
-            animation: rollDie 640ms cubic-bezier(0.23, 1, 0.32, 1);
-        }
-
-        @keyframes rollDie {
-            0% { transform: rotateX(0deg) rotateY(0deg) scale(0.9); }
-            55% { transform: rotateX(360deg) rotateY(420deg) scale(1.05); }
-            100% { transform: rotateX(0deg) rotateY(0deg) scale(1); }
-        }
-
-        @media (max-width: 1000px) {
-            .panel-grid,
-            .roulette-stage {
-                grid-template-columns: 1fr;
-            }
-
-            .tabs {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 620px) {
-            .slot-item {
-                font-size: 2.4rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RECUVO — Track What Matters</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b0f;
+    --bg2: #0e1318;
+    --bg3: #141b22;
+    --accent: #00f0a0;
+    --accent2: #00b8ff;
+    --accent3: #ff3c6e;
+    --text: #e8edf2;
+    --muted: #5a6a78;
+    --card: #111820;
+    --border: rgba(255,255,255,0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,240,160,0.4);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 60px;
+    background: linear-gradient(to bottom, rgba(8,11,15,0.95), transparent);
+    backdrop-filter: blur(4px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--text);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--accent);
+    border: none;
+    padding: 10px 24px;
+    cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(0,240,160,0.35);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 50%, rgba(0,184,255,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 30% 80%, rgba(0,240,160,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse 50% 60% at 80% 10%, rgba(255,60,110,0.04) 0%, transparent 50%);
+  }
+
+  /* Animated grid lines */
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+
+  .hero-left { position: relative; z-index: 2; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(0,240,160,0.3);
+    padding: 6px 14px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 8vw, 120px);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero-title .line2 { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.25); }
+  .hero-title .accent { color: var(--accent); }
+
+  .hero-desc {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 420px;
+    margin-bottom: 44px;
+    font-weight: 300;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 16px; align-items: center;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .btn-primary {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--accent);
+    border: none;
+    padding: 16px 36px;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.3s, transform 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: white;
+    transform: translateX(-101%);
+    transition: transform 0.3s ease;
+  }
+  .btn-primary:hover { box-shadow: 0 12px 40px rgba(0,240,160,0.4); transform: translateY(-2px); }
+  .btn-primary:hover::after { transform: translateX(101%); }
+
+  .btn-ghost {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: none;
+    display: flex; align-items: center; gap: 10px;
+    transition: color 0.2s;
+    text-decoration: none;
+  }
+  .btn-ghost:hover { color: var(--text); }
+  .btn-ghost .arrow { transition: transform 0.2s; }
+  .btn-ghost:hover .arrow { transform: translateX(4px); }
+
+  .hero-stats {
+    display: flex; gap: 40px;
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+  .stat-val span { color: var(--accent); }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Hero right — device mockup */
+  .hero-right {
+    position: relative; z-index: 2;
+    display: flex; justify-content: center; align-items: center;
+    animation: fadeIn 1.2s 0.2s ease both;
+  }
+
+  .device-wrap {
+    position: relative;
+    width: 320px; height: 320px;
+  }
+
+  .device-glow {
+    position: absolute; inset: -60px;
+    background: radial-gradient(ellipse at center, rgba(0,240,160,0.12) 0%, transparent 65%);
+    animation: glowPulse 4s ease infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+
+  .watch-img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 30px 80px rgba(0,184,255,0.25));
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-18px) rotate(2deg); }
+  }
+
+  /* Orbiting rings */
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: spin linear infinite;
+  }
+  .ring1 {
+    width: 380px; height: 380px;
+    border-color: rgba(0,240,160,0.08);
+    animation-duration: 20s;
+  }
+  .ring2 {
+    width: 460px; height: 460px;
+    border-color: rgba(0,184,255,0.06);
+    animation-duration: 30s;
+    animation-direction: reverse;
+  }
+  .ring3 {
+    width: 560px; height: 560px;
+    border-color: rgba(255,60,110,0.04);
+    animation-duration: 45s;
+  }
+  @keyframes spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  /* Metric floating cards */
+  .metric-card {
+    position: absolute;
+    background: rgba(20,27,34,0.9);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    padding: 12px 16px;
+    border-radius: 2px;
+    animation: float2 5s ease-in-out infinite;
+  }
+  .metric-card.mc1 { top: 5%; right: -30px; animation-delay: 0s; }
+  .metric-card.mc2 { bottom: 10%; left: -40px; animation-delay: -2.5s; }
+  @keyframes float2 {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .mc-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .mc-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px; letter-spacing: 1px;
+  }
+  .mc-value.green { color: var(--accent); }
+  .mc-value.blue { color: var(--accent2); }
+  .mc-bar {
+    display: flex; gap: 3px; margin-top: 6px;
+  }
+  .bar-seg {
+    height: 3px; flex: 1;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-seg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--accent);
+    transform-origin: left;
+    animation: barGrow 2s ease both;
+  }
+  .bar-seg.b1::after { width: 100%; animation-delay: 0.1s; }
+  .bar-seg.b2::after { width: 100%; animation-delay: 0.2s; }
+  .bar-seg.b3::after { width: 100%; animation-delay: 0.3s; }
+  .bar-seg.b4::after { width: 80%; animation-delay: 0.4s; }
+  .bar-seg.b5::after { width: 60%; background: rgba(0,240,160,0.4); animation-delay: 0.5s; }
+  @keyframes barGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* TICKER */
+  .ticker {
+    background: var(--accent);
+    padding: 10px 0;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+  }
+  .ticker-track {
+    display: flex; gap: 60px;
+    animation: ticker 25s linear infinite;
+    white-space: nowrap;
+    width: max-content;
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .ticker-item {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--bg);
+    display: flex; align-items: center; gap: 20px;
+    flex-shrink: 0;
+  }
+  .ticker-item::after { content: '◆'; font-size: 6px; }
+
+  /* PRODUCTS */
+  .section { padding: 100px 60px; position: relative; }
+  .section-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 56px;
+  }
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 5vw, 64px);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .section-link {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+    transition: color 0.2s;
+  }
+  .section-link:hover { color: var(--accent); }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 2px;
+  }
+
+  .product-card {
+    background: var(--card);
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    group: true;
+  }
+  .product-card.featured { grid-row: span 2; }
+
+  .product-img-wrap {
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    position: relative;
+    background: var(--bg3);
+  }
+  .product-card.featured .product-img-wrap { aspect-ratio: auto; height: 100%; min-height: 500px; }
+
+  .product-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);
+    filter: saturate(0.8) brightness(0.9);
+  }
+  .product-card:hover .product-img { transform: scale(1.06); filter: saturate(1) brightness(1); }
+
+  .product-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(8,11,15,0.9) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .product-card:hover .product-overlay { opacity: 1; }
+
+  .product-quick-add {
+    position: absolute; bottom: 20px; left: 20px; right: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    background: var(--accent); color: var(--bg);
+    border: none; padding: 12px; cursor: none;
+    transform: translateY(10px); opacity: 0;
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .product-card:hover .product-quick-add { transform: translateY(0); opacity: 1; }
+
+  .product-meta { padding: 20px; }
+  .product-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .product-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .product-price-row { display: flex; justify-content: space-between; align-items: center; }
+  .product-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px; letter-spacing: 1px;
+  }
+  .product-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px; letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px; border-radius: 1px;
+  }
+  .badge-new { background: var(--accent); color: var(--bg); }
+  .badge-hot { background: var(--accent3); color: white; }
+  .badge-sale { background: rgba(0,184,255,0.15); color: var(--accent2); border: 1px solid rgba(0,184,255,0.3); }
+
+  /* Feature band */
+  .feature-band {
+    background: var(--bg2);
+    padding: 80px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-band::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent), transparent);
+  }
+  .feature-band::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent2), transparent);
+  }
+
+  .feature-text .section-title { margin-bottom: 20px; }
+  .feature-desc {
+    font-size: 15px; line-height: 1.8; color: var(--muted);
+    font-weight: 300; margin-bottom: 40px;
+  }
+
+  .feature-list { list-style: none; }
+  .feature-list li {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px; color: var(--text);
+  }
+  .feature-list li::before {
+    content: '✦';
+    color: var(--accent); font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .metrics-display {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 32px;
+    position: relative;
+  }
+  .metrics-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .metric-row {
+    margin-bottom: 22px;
+  }
+  .metric-row-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .metric-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .metric-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; letter-spacing: 1px;
+  }
+  .metric-track {
+    height: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px; overflow: hidden;
+  }
+  .metric-fill {
+    height: 100%;
+    border-radius: 2px;
+    animation: fillGrow 2s ease both;
+    transform-origin: left;
+  }
+  @keyframes fillGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .score-circle {
+    position: absolute; top: 28px; right: 28px;
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) 78%, rgba(255,255,255,0.05) 0);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .score-inner {
+    width: 54px; height: 54px;
+    background: var(--bg3);
+    border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .score-val { font-family: 'Bebas Neue'; font-size: 20px; color: var(--accent); }
+  .score-lbl { font-family: 'Space Mono'; font-size: 6px; letter-spacing: 1px; color: var(--muted); }
+
+  /* Categories */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .cat-card {
+    position: relative; overflow: hidden; cursor: none;
+    aspect-ratio: 0.85;
+    background: var(--bg3);
+  }
+  .cat-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(30%) brightness(0.7);
+    transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.5s;
+  }
+  .cat-card:hover .cat-img { transform: scale(1.08); filter: grayscale(0%) brightness(0.85); }
+
+  .cat-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(8,11,15,0.85) 0%, transparent 60%);
+  }
+  .cat-content {
+    position: absolute; bottom: 28px; left: 28px; right: 28px;
+  }
+  .cat-tag {
+    font-family: 'Space Mono'; font-size: 9px;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 8px;
+  }
+  .cat-name {
+    font-family: 'Bebas Neue'; font-size: 36px;
+    letter-spacing: 2px; margin-bottom: 4px;
+  }
+  .cat-count {
+    font-family: 'Space Mono'; font-size: 9px;
+    letter-spacing: 1px; color: var(--muted);
+  }
+
+  /* Testimonials */
+  .testimonials { background: var(--bg); }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .testi-card {
+    background: var(--card);
+    padding: 32px;
+    border-top: 2px solid transparent;
+    transition: border-color 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .testi-card:hover { border-color: var(--accent); }
+  .testi-card::before {
+    content: '"';
+    position: absolute; top: -10px; right: 20px;
+    font-family: 'Bebas Neue'; font-size: 120px;
+    color: rgba(0,240,160,0.04);
+    line-height: 1;
+  }
+  .testi-stars {
+    display: flex; gap: 4px; margin-bottom: 16px;
+    color: var(--accent); font-size: 12px;
+  }
+  .testi-text {
+    font-size: 14px; line-height: 1.7;
+    color: var(--muted); margin-bottom: 20px;
+    font-style: italic; font-weight: 300;
+  }
+  .testi-author {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .testi-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue'; font-size: 16px; color: var(--accent);
+    flex-shrink: 0;
+  }
+  .testi-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .testi-role {
+    font-family: 'Space Mono'; font-size: 9px;
+    letter-spacing: 1px; color: var(--muted);
+  }
+
+  /* CTA Banner */
+  .cta-banner {
+    padding: 100px 60px;
+    background: var(--bg2);
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .cta-banner::before {
+    content: 'RECUVO';
+    position: absolute;
+    font-family: 'Bebas Neue'; font-size: 280px;
+    color: rgba(255,255,255,0.02);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    letter-spacing: 10px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .cta-banner .section-title { margin-bottom: 16px; }
+  .cta-sub {
+    font-size: 15px; color: var(--muted); margin-bottom: 40px;
+    font-weight: 300;
+  }
+  .cta-form {
+    display: flex; gap: 0; max-width: 480px; margin: 0 auto;
+  }
+  .cta-input {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border); border-right: none;
+    padding: 14px 20px;
+    color: var(--text);
+    font-family: 'DM Sans'; font-size: 14px;
+    outline: none;
+  }
+  .cta-input::placeholder { color: var(--muted); }
+  .cta-input:focus { border-color: rgba(0,240,160,0.4); }
+  .cta-btn {
+    font-family: 'Space Mono'; font-size: 10px;
+    letter-spacing: 2px; text-transform: uppercase;
+    background: var(--accent); color: var(--bg);
+    border: none; padding: 14px 28px;
+    cursor: none;
+    transition: box-shadow 0.2s;
+  }
+  .cta-btn:hover { box-shadow: 0 8px 30px rgba(0,240,160,0.3); }
+
+  /* Footer */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 60px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+  }
+  .footer-brand .nav-logo { margin-bottom: 16px; display: block; }
+  .footer-desc { font-size: 13px; color: var(--muted); line-height: 1.7; font-weight: 300; }
+  .footer-col-title {
+    font-family: 'Space Mono'; font-size: 9px;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--text); margin-bottom: 20px;
+  }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 10px; }
+  .footer-links a {
+    font-size: 13px; color: var(--muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding: 24px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--bg);
+  }
+  .footer-copy {
+    font-family: 'Space Mono'; font-size: 9px;
+    letter-spacing: 2px; color: var(--muted);
+  }
+  .footer-socials { display: flex; gap: 16px; }
+  .social-link {
+    font-family: 'Space Mono'; font-size: 9px;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .social-link:hover { color: var(--accent); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Unsplash images via CSS backgrounds */
+  .product-img-wrap.p1 { background: linear-gradient(135deg, #0f1f2e 0%, #1a3a5c 50%, #0d1f30 100%); }
+  .product-img-wrap.p2 { background: linear-gradient(135deg, #0e1f1a 0%, #1a3a2a 50%, #0c1a15 100%); }
+  .product-img-wrap.p3 { background: linear-gradient(135deg, #1f0e1a 0%, #3a1a32 50%, #1a0c1a 100%); }
+  .product-img-wrap.p4 { background: linear-gradient(135deg, #1a1800 0%, #3a3600 50%, #1a1600 100%); }
+
+  /* SVG watch illustration in product card */
+  .watch-svg {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    padding: 30px;
+  }
+</style>
 </head>
 <body>
-    <div class="spark-layer" id="spark-layer"></div>
-
-    <main class="wrap">
-        <section class="topbar">
-            <div class="top-row">
-                <div class="brand">
-                    <div class="logo"></div>
-                    <h1>HyperFlux Casino</h1>
-                </div>
-                <div class="wallet">
-                    Chips
-                    <b id="wallet">1500</b>
-                </div>
-            </div>
-
-            <nav class="tabs">
-                <button class="tab-btn active" data-view="blackjack">Blackjack Arena</button>
-                <button class="tab-btn" data-view="slots">Turbo Slots</button>
-                <button class="tab-btn" data-view="roulette">Roulette Pulse</button>
-                <button class="tab-btn" data-view="dice">Dice Duel</button>
-            </nav>
-        </section>
-
-        <section class="view active" id="blackjack-view">
-            <h2 class="title">Blackjack Arena - 4 Spieler Tisch</h2>
-            <p class="sub">Lokaler Mehrspieler an einem Geraet. Spieler eintragen, dann nacheinander Hit/Stand spielen.</p>
-
-            <div class="panel-grid">
-                <div class="panel">
-                    <h3>Steuerung</h3>
-                    <div class="stack">
-                        <button class="btn action" id="bj-hit">Hit</button>
-                        <button class="btn warn" id="bj-stand">Stand</button>
-                        <button class="btn gold" id="bj-reset">Neues Spiel</button>
-                    </div>
-                    <div class="setup-row">
-                        <input class="input" id="bj-names" value="Timo, Justus, Alex" placeholder="Namen, getrennt mit Komma">
-                        <button class="btn" id="bj-apply-names">Spieler setzen</button>
-                    </div>
-                    <div class="status" id="bj-status"></div>
-                </div>
-
-                <div class="panel">
-                    <h3>Dealer (<span id="dealer-score">0</span>)</h3>
-                    <div class="cards" id="dealer-cards"></div>
-                </div>
-            </div>
-
-            <div class="panel" style="margin-top: 12px;">
-                <div class="bj-table" id="bj-seats"></div>
-            </div>
-        </section>
-
-        <section class="view" id="slots-view">
-            <h2 class="title">Turbo Slots</h2>
-            <p class="sub">Schnelle reels, heavy glow, payout nach Trefferklasse.</p>
-
-            <div class="panel">
-                <div class="slot-board">
-                    <div class="reel"><div class="reel-track" id="reel-1"></div></div>
-                    <div class="reel"><div class="reel-track" id="reel-2"></div></div>
-                    <div class="reel"><div class="reel-track" id="reel-3"></div></div>
-                </div>
-
-                <div class="stack" style="justify-content: center; margin-top: 12px;">
-                    <button class="btn gold" id="slot-spin">Spin 50</button>
-                </div>
-                <div class="status" id="slot-status"></div>
-            </div>
-        </section>
-
-        <section class="view" id="roulette-view">
-            <h2 class="title">Roulette Pulse</h2>
-            <p class="sub">Setze auf rot oder schwarz, dann feuert das Wheel mit voller Rotation.</p>
-
-            <div class="panel roulette-stage">
-                <div>
-                    <div class="wheel-pointer"></div>
-                    <div class="wheel-wrap">
-                        <div class="wheel" id="wheel"></div>
-                        <div class="wheel-ball" id="wheel-ball"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="roulette-bets">
-                        <div class="roulette-row">
-                            <button class="btn" id="bet-red">Rot</button>
-                            <button class="btn" id="bet-black">Schwarz</button>
-                            <button class="btn" id="bet-odd">Ungerade</button>
-                            <button class="btn" id="bet-even">Gerade</button>
-                        </div>
-                        <div class="roulette-row">
-                            <input class="input" id="bet-number" type="number" min="0" max="36" value="17" style="min-width: 120px;">
-                            <button class="btn" id="bet-number-btn">Zahl setzen</button>
-                            <button class="btn gold" id="roulette-spin">Spin 100</button>
-                        </div>
-                    </div>
-                    <div class="status" id="roulette-status"></div>
-                    <div class="roulette-last" id="roulette-last">Letztes Ergebnis: -</div>
-                </div>
-            </div>
-        </section>
-
-        <section class="view" id="dice-view">
-            <h2 class="title">Dice Duel</h2>
-            <p class="sub">Du gegen House. Hoher Wurf gewinnt.</p>
-
-            <div class="panel">
-                <div class="dice-stage">
-                    <div>
-                        <h3 style="margin: 0 0 8px;">Du</h3>
-                        <div class="die" id="die-you">1</div>
-                    </div>
-                    <div>
-                        <h3 style="margin: 0 0 8px;">House</h3>
-                        <div class="die" id="die-house">1</div>
-                    </div>
-                </div>
-                <div class="stack" style="margin-top: 12px; justify-content: center;">
-                    <button class="btn action" id="dice-roll">Roll 40</button>
-                </div>
-                <div class="status" id="dice-status"></div>
-            </div>
-        </section>
-    </main>
-
-    <script>
-        const state = {
-            wallet: 1500,
-            activeView: "blackjack",
-            sparksBusy: false
-        };
-
-        const walletEl = document.getElementById("wallet");
-
-        function setWallet(next) {
-            state.wallet = Math.max(0, Math.floor(next));
-            walletEl.textContent = String(state.wallet);
-            if (state.wallet <= 0) {
-                blast("#ff5d5d", 70);
-                rumble();
-            }
-        }
-
-        function moneyCanSpend(value) {
-            return state.wallet >= value;
-        }
-
-        function setStatus(id, text, type) {
-            const el = document.getElementById(id);
-            el.textContent = text;
-            el.className = "status" + (type ? " " + type : "");
-        }
-
-        function rumble() {
-            document.body.classList.remove("rumble");
-            void document.body.offsetWidth;
-            document.body.classList.add("rumble");
-        }
-
-        function blast(color, amount) {
-            const layer = document.getElementById("spark-layer");
-            for (let i = 0; i < amount; i += 1) {
-                const p = document.createElement("span");
-                p.className = "spark";
-                p.style.left = Math.random() * 100 + "vw";
-                p.style.animationDuration = (0.9 + Math.random() * 1.4).toFixed(2) + "s";
-                p.style.background = color;
-                p.style.color = color;
-                p.style.width = 6 + Math.floor(Math.random() * 8) + "px";
-                p.style.height = p.style.width;
-                layer.appendChild(p);
-                setTimeout(() => p.remove(), 2400);
-            }
-        }
-
-        document.querySelectorAll(".tab-btn").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const view = btn.dataset.view;
-                state.activeView = view;
-
-                document.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
-                btn.classList.add("active");
-
-                document.querySelectorAll(".view").forEach((x) => x.classList.remove("active"));
-                document.getElementById(view + "-view").classList.add("active");
-
-                blast("#30e8ff", 24);
-            });
-        });
-
-        const suitMap = {
-            H: "♥",
-            D: "♦",
-            C: "♣",
-            S: "♠"
-        };
-        const suits = ["H", "D", "C", "S"];
-        const ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
-        let deck = [];
-        let dealer = [];
-        let bjDone = false;
-        let currentSeat = 0;
-
-        let seats = [];
-
-        function makeSeat(name) {
-            return { name, hand: [], done: false, result: "" };
-        }
-
-        function applyPlayerNames(showFeedback) {
-            const raw = document.getElementById("bj-names").value;
-            const names = raw.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6);
-            const finalNames = names.length ? names : ["Timo", "Justus"];
-            seats = finalNames.map((name) => makeSeat(name));
-            bjDone = true;
-            currentSeat = 0;
-            dealer = [];
-            renderDealer(false);
-            renderSeats();
-            document.getElementById("bj-hit").disabled = true;
-            document.getElementById("bj-stand").disabled = true;
-            if (showFeedback) {
-                setStatus("bj-status", "Spieler gesetzt: " + finalNames.join(", "), "hot");
-                blast("#30e8ff", 24);
-            }
-        }
-
-        function newDeck() {
-            deck = [];
-            suits.forEach((suit) => {
-                ranks.forEach((rank) => {
-                    deck.push({ suit, rank });
-                });
-            });
-            for (let i = deck.length - 1; i > 0; i -= 1) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [deck[i], deck[j]] = [deck[j], deck[i]];
-            }
-        }
-
-        function valueOfCard(card) {
-            if (["J", "Q", "K"].includes(card.rank)) return 10;
-            if (card.rank === "A") return 11;
-            return Number(card.rank);
-        }
-
-        function score(hand) {
-            let total = 0;
-            let aces = 0;
-            hand.forEach((c) => {
-                total += valueOfCard(c);
-                if (c.rank === "A") aces += 1;
-            });
-            while (total > 21 && aces > 0) {
-                total -= 10;
-                aces -= 1;
-            }
-            return total;
-        }
-
-        function cardNode(card, delay) {
-            const red = card.suit === "H" || card.suit === "D";
-            const el = document.createElement("div");
-            el.className = "card" + (red ? " red" : "");
-            el.style.animationDelay = delay + "ms";
-            const symbol = suitMap[card.suit] || card.suit;
-            el.innerHTML = "<span>" + card.rank + symbol + "</span><span class='card mid'>" + symbol + "</span><span>" + card.rank + symbol + "</span>";
-            return el;
-        }
-
-        function backNode(delay) {
-            const el = document.createElement("div");
-            el.className = "card back";
-            el.style.animationDelay = delay + "ms";
-            el.textContent = "HX";
-            return el;
-        }
-
-        function renderHand(target, hand, hideSecond) {
-            const host = document.getElementById(target);
-            host.innerHTML = "";
-            hand.forEach((card, i) => {
-                if (hideSecond && i === 1) {
-                    host.appendChild(backNode(i * 60));
-                    return;
-                }
-                host.appendChild(cardNode(card, i * 60));
-            });
-        }
-
-        function renderSeats() {
-            const box = document.getElementById("bj-seats");
-            box.innerHTML = "";
-            seats.forEach((p, i) => {
-                const s = document.createElement("article");
-                const pScore = score(p.hand);
-                const active = i === currentSeat && !bjDone;
-                s.className = "seat" + (active ? " active" : "") + (p.done ? " done" : "") + (p.result === "win" ? " win" : "") + (p.result === "lose" ? " lose" : "");
-                s.id = "seat-" + i;
-                s.innerHTML = "<h4>" + p.name + "</h4><small>Score: " + pScore + (pScore > 21 ? " BUST" : "") + "</small><div class='cards' id='hand-" + i + "'></div>";
-                box.appendChild(s);
-                renderHand("hand-" + i, p.hand, false);
-            });
-        }
-
-        function renderDealer(hideSecond) {
-            renderHand("dealer-cards", dealer, hideSecond);
-            const shownScore = hideSecond ? valueOfCard(dealer[0]) : score(dealer);
-            document.getElementById("dealer-score").textContent = String(shownScore);
-        }
-
-        function nextTurn() {
-            while (currentSeat < seats.length && seats[currentSeat].done) {
-                currentSeat += 1;
-            }
-
-            if (currentSeat >= seats.length) {
-                dealerTurn();
-                return;
-            }
-
-            const p = seats[currentSeat];
-            setStatus("bj-status", p.name + " ist dran", "hot");
-            renderSeats();
-        }
-
-        function settleRound() {
-            const d = score(dealer);
-            seats.forEach((p) => {
-                const s = score(p.hand);
-                if (s > 21) {
-                    p.result = "lose";
-                } else if (d > 21 || s > d) {
-                    p.result = "win";
-                } else if (s === d) {
-                    p.result = "push";
-                } else {
-                    p.result = "lose";
-                }
-
-                if (seats[0] && p.name === seats[0].name) {
-                    if (p.result === "win") {
-                        setWallet(state.wallet + 220);
-                    } else if (p.result === "push") {
-                        setWallet(state.wallet + 100);
-                    }
-                }
-            });
-
-            const you = seats[0] ? seats[0].result : "lose";
-            if (you === "win") {
-                setStatus("bj-status", seats[0].name + " gewinnt gegen den Dealer", "ok");
-                blast("#ffcb56", 70);
-            } else if (you === "push") {
-                setStatus("bj-status", "Push - Einsatz zurueck", "hot");
-            } else {
-                setStatus("bj-status", "Dealer nimmt die Runde", "bad");
-                rumble();
-            }
-
-            renderSeats();
-            document.getElementById("bj-hit").disabled = true;
-            document.getElementById("bj-stand").disabled = true;
-        }
-
-        function dealerTurn() {
-            bjDone = true;
-            renderDealer(false);
-            setStatus("bj-status", "Dealer spielt...", "hot");
-            const timer = setInterval(() => {
-                if (score(dealer) < 17) {
-                    dealer.push(deck.pop());
-                    renderDealer(false);
-                    return;
-                }
-                clearInterval(timer);
-                settleRound();
-            }, 700);
-        }
-
-        function startBlackjack() {
-            if (!seats.length) {
-                applyPlayerNames(false);
-            }
-            if (!moneyCanSpend(100)) {
-                setStatus("bj-status", "Nicht genug Chips fuer den Einsatz (100)", "bad");
-                return;
-            }
-
-            setWallet(state.wallet - 100);
-            bjDone = false;
-            currentSeat = 0;
-            newDeck();
-            dealer = [deck.pop(), deck.pop()];
-            seats.forEach((p) => {
-                p.hand = [deck.pop(), deck.pop()];
-                p.done = false;
-                p.result = "";
-            });
-
-            renderDealer(true);
-            renderSeats();
-            document.getElementById("bj-hit").disabled = false;
-            document.getElementById("bj-stand").disabled = false;
-            setStatus("bj-status", "Neue Runde gestartet", "hot");
-            nextTurn();
-        }
-
-        document.getElementById("bj-hit").addEventListener("click", () => {
-            if (bjDone) return;
-            const p = seats[currentSeat];
-            if (!p) return;
-            p.hand.push(deck.pop());
-            if (score(p.hand) >= 21) {
-                p.done = true;
-                currentSeat += 1;
-            }
-            renderSeats();
-            nextTurn();
-        });
-
-        document.getElementById("bj-stand").addEventListener("click", () => {
-            if (bjDone) return;
-            const p = seats[currentSeat];
-            if (!p) return;
-            p.done = true;
-            currentSeat += 1;
-            renderSeats();
-            nextTurn();
-        });
-
-        document.getElementById("bj-reset").addEventListener("click", startBlackjack);
-        document.getElementById("bj-apply-names").addEventListener("click", () => applyPlayerNames(true));
-
-        const symbols = ["7", "BAR", "A", "K", "W", "*", "@"];
-        const slotReels = [
-            document.getElementById("reel-1"),
-            document.getElementById("reel-2"),
-            document.getElementById("reel-3")
-        ];
-
-        function fillReel(track, finalSymbol) {
-            const list = [];
-            for (let i = 0; i < 18; i += 1) {
-                list.push(symbols[Math.floor(Math.random() * symbols.length)]);
-            }
-            list.push(finalSymbol);
-            track.innerHTML = list.map((v) => "<div class='slot-item'>" + v + "</div>").join("");
-            track.style.transition = "none";
-            track.style.transform = "translateY(0px)";
-            void track.offsetHeight;
-            track.style.transition = "transform 2s cubic-bezier(0.08, 0.64, 0.2, 1)";
-            track.style.transform = "translateY(-" + (list.length - 1) * 160 + "px)";
-        }
-
-        document.getElementById("slot-spin").addEventListener("click", () => {
-            if (!moneyCanSpend(50)) {
-                setStatus("slot-status", "Nicht genug Chips fuer Spin 50", "bad");
-                return;
-            }
-
-            setWallet(state.wallet - 50);
-            const out = [0, 0, 0].map(() => symbols[Math.floor(Math.random() * symbols.length)]);
-            slotReels.forEach((reel, i) => {
-                fillReel(reel, out[i]);
-                reel.style.transitionDuration = (1.6 + i * 0.45).toFixed(2) + "s";
-            });
-
-            setStatus("slot-status", "Reels drehen...", "hot");
-            setTimeout(() => {
-                const same3 = out[0] === out[1] && out[1] === out[2];
-                const same2 = out[0] === out[1] || out[1] === out[2] || out[0] === out[2];
-                if (same3) {
-                    setWallet(state.wallet + 500);
-                    setStatus("slot-status", "JACKPOT " + out.join("-") + " +500", "ok");
-                    blast("#ffcb56", 90);
-                } else if (same2) {
-                    setWallet(state.wallet + 120);
-                    setStatus("slot-status", "Treffer " + out.join("-") + " +120", "ok");
-                    blast("#30e8ff", 34);
-                } else {
-                    setStatus("slot-status", "Kein Treffer " + out.join("-"), "bad");
-                    rumble();
-                }
-            }, 2350);
-        });
-
-        const redNumbers = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-        let rouletteBet = null;
-        let wheelRotation = 0;
-
-        function setRouletteBet(type, value, label) {
-            rouletteBet = { type, value, label };
-            setStatus("roulette-status", "Wette: " + label, "hot");
-        }
-
-        document.getElementById("bet-red").addEventListener("click", () => {
-            setRouletteBet("color", "red", "Rot");
-        });
-
-        document.getElementById("bet-black").addEventListener("click", () => {
-            setRouletteBet("color", "black", "Schwarz");
-        });
-
-        document.getElementById("bet-odd").addEventListener("click", () => {
-            setRouletteBet("parity", "odd", "Ungerade");
-        });
-
-        document.getElementById("bet-even").addEventListener("click", () => {
-            setRouletteBet("parity", "even", "Gerade");
-        });
-
-        document.getElementById("bet-number-btn").addEventListener("click", () => {
-            const n = Number(document.getElementById("bet-number").value);
-            if (!Number.isInteger(n) || n < 0 || n > 36) {
-                setStatus("roulette-status", "Bitte Zahl 0 bis 36 waehlen", "bad");
-                return;
-            }
-            setRouletteBet("number", n, "Zahl " + n);
-        });
-
-        document.getElementById("roulette-spin").addEventListener("click", () => {
-            if (!rouletteBet) {
-                setStatus("roulette-status", "Erst Wette setzen", "bad");
-                return;
-            }
-            if (!moneyCanSpend(100)) {
-                setStatus("roulette-status", "Nicht genug Chips fuer Spin 100", "bad");
-                return;
-            }
-
-            setWallet(state.wallet - 100);
-            const winningNumber = Math.floor(Math.random() * 37);
-            const winningColor = winningNumber === 0 ? "green" : (redNumbers.has(winningNumber) ? "red" : "black");
-            const segment = 360 / 37;
-            const targetDeg = 360 - winningNumber * segment;
-            const normalized = ((targetDeg - (wheelRotation % 360)) + 360) % 360;
-            wheelRotation += 1800 + normalized;
-            document.getElementById("wheel").style.transform = "rotate(" + wheelRotation + "deg)";
-            document.getElementById("wheel-ball").classList.add("rolling");
-            setStatus("roulette-status", "Wheel dreht...", "hot");
-
-            setTimeout(() => {
-                let won = false;
-                let payoutMultiplier = 0;
-
-                if (rouletteBet.type === "color") {
-                    won = winningColor === rouletteBet.value;
-                    payoutMultiplier = 1;
-                } else if (rouletteBet.type === "parity") {
-                    if (winningNumber !== 0) {
-                        won = rouletteBet.value === "odd" ? (winningNumber % 2 === 1) : (winningNumber % 2 === 0);
-                    }
-                    payoutMultiplier = 1;
-                } else if (rouletteBet.type === "number") {
-                    won = winningNumber === rouletteBet.value;
-                    payoutMultiplier = 35;
-                }
-
-                const colorText = winningColor === "green" ? "Gruen" : (winningColor === "red" ? "Rot" : "Schwarz");
-                document.getElementById("roulette-last").textContent = "Letztes Ergebnis: " + winningNumber + " (" + colorText + ")";
-                document.getElementById("wheel-ball").classList.remove("rolling");
-
-                if (won) {
-                    const credit = 100 * (payoutMultiplier + 1);
-                    setWallet(state.wallet + credit);
-                    setStatus("roulette-status", "Gewonnen mit " + rouletteBet.label + " +" + credit, "ok");
-                    blast("#ffcb56", 80);
-                } else {
-                    setStatus("roulette-status", "Verloren mit " + rouletteBet.label + " | Ergebnis: " + winningNumber + " (" + colorText + ")", "bad");
-                    rumble();
-                }
-            }, 3600);
-        });
-
-        function rollTo(targetEl, value) {
-            targetEl.classList.remove("roll");
-            void targetEl.offsetWidth;
-            targetEl.classList.add("roll");
-            targetEl.textContent = String(value);
-        }
-
-        document.getElementById("dice-roll").addEventListener("click", () => {
-            if (!moneyCanSpend(40)) {
-                setStatus("dice-status", "Nicht genug Chips fuer Roll 40", "bad");
-                return;
-            }
-
-            setWallet(state.wallet - 40);
-            const you = 1 + Math.floor(Math.random() * 6);
-            const house = 1 + Math.floor(Math.random() * 6);
-
-            const youEl = document.getElementById("die-you");
-            const houseEl = document.getElementById("die-house");
-
-            rollTo(youEl, you);
-            rollTo(houseEl, house);
-
-            setTimeout(() => {
-                if (you > house) {
-                    setWallet(state.wallet + 110);
-                    setStatus("dice-status", "Du gewinnst den Duel +110", "ok");
-                    blast("#92f26f", 42);
-                } else if (you === house) {
-                    setWallet(state.wallet + 40);
-                    setStatus("dice-status", "Unentschieden - Einsatz zurueck", "hot");
-                } else {
-                    setStatus("dice-status", "House gewinnt den Duel", "bad");
-                    rumble();
-                }
-            }, 700);
-        });
-
-        slotReels.forEach((r) => fillReel(r, symbols[Math.floor(Math.random() * symbols.length)]));
-        startBlackjack();
-    </script>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">RECU<span>VO</span></a>
+  <ul class="nav-links">
+    <li><a href="#">Trackers</a></li>
+    <li><a href="#">Recovery</a></li>
+    <li><a href="#">Performance</a></li>
+    <li><a href="#">Lab</a></li>
+    <li><a href="#">App</a></li>
+  </ul>
+  <button class="nav-cta">Shop Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-left">
+    <div class="hero-tag">New Season 2026 Drop</div>
+    <h1 class="hero-title">
+      TRACK<br>
+      <span class="line2">YOUR</span><br>
+      <span class="accent">PEAK</span>
+    </h1>
+    <p class="hero-desc">
+      Elite-grade biometric intelligence — HRV, VO2 Max, sleep staging, and recovery scores. Worn by athletes. Built for everyone.
+    </p>
+    <div class="hero-actions">
+      <a href="#products" class="btn-primary">Explore Gear</a>
+      <a href="#features" class="btn-ghost">How it works <span class="arrow">→</span></a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-val">98<span>%</span></div>
+        <div class="stat-label">HRV Accuracy</div>
+      </div>
+      <div>
+        <div class="stat-val">47<span>+</span></div>
+        <div class="stat-label">Biometrics</div>
+      </div>
+      <div>
+        <div class="stat-val">21<span>d</span></div>
+        <div class="stat-label">Battery Life</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="device-wrap">
+      <div class="device-glow"></div>
+      <div class="ring ring1"></div>
+      <div class="ring ring2"></div>
+      <div class="ring ring3"></div>
+
+      <!-- Watch SVG Illustration -->
+      <svg class="watch-img" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+        <!-- Watch strap top -->
+        <rect x="108" y="10" width="64" height="62" rx="8" fill="#0e1a24"/>
+        <rect x="116" y="14" width="48" height="54" rx="6" fill="#1a2a38"/>
+        <!-- Watch strap bottom -->
+        <rect x="108" y="208" width="64" height="62" rx="8" fill="#0e1a24"/>
+        <rect x="116" y="214" width="48" height="54" rx="6" fill="#1a2a38"/>
+        <!-- Watch body -->
+        <rect x="60" y="70" width="160" height="140" rx="36" fill="#111c26"/>
+        <rect x="62" y="72" width="156" height="136" rx="34" fill="url(#watchGrad)" stroke="rgba(0,240,160,0.2)" stroke-width="1"/>
+        <!-- Screen -->
+        <rect x="72" y="82" width="136" height="116" rx="28" fill="#080f16"/>
+        <!-- Screen content -->
+        <text x="140" y="115" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-family="Space Mono" font-size="9" letter-spacing="2">HRV SCORE</text>
+        <text x="140" y="147" text-anchor="middle" fill="#00f0a0" font-family="Bebas Neue" font-size="44" letter-spacing="2">78</text>
+        <text x="140" y="163" text-anchor="middle" fill="rgba(0,240,160,0.6)" font-family="Space Mono" font-size="8" letter-spacing="1">EXCELLENT</text>
+        <!-- Mini graph -->
+        <polyline points="85,185 95,178 105,182 115,172 125,175 135,165 145,170 155,160 165,163 175,155 185,158" fill="none" stroke="#00f0a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+        <!-- Crown button -->
+        <rect x="218" y="118" width="8" height="22" rx="4" fill="#1a2a38"/>
+        <!-- Strap details -->
+        <line x1="124" y1="28" x2="156" y2="28" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <line x1="124" y1="38" x2="156" y2="38" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="124" y1="222" x2="156" y2="222" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <line x1="124" y1="232" x2="156" y2="232" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <defs>
+          <linearGradient id="watchGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1a2e40"/>
+            <stop offset="100%" stop-color="#0e1820"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Floating metric cards -->
+      <div class="metric-card mc1">
+        <div class="mc-label">VO2 Max</div>
+        <div class="mc-value blue">52.4</div>
+        <div class="mc-bar">
+          <div class="bar-seg b1"></div>
+          <div class="bar-seg b2"></div>
+          <div class="bar-seg b3"></div>
+          <div class="bar-seg b4"></div>
+          <div class="bar-seg b5"></div>
+        </div>
+      </div>
+      <div class="metric-card mc2">
+        <div class="mc-label">Recovery</div>
+        <div class="mc-value green">92%</div>
+        <div style="font-family:'Space Mono';font-size:8px;color:var(--accent);margin-top:4px;letter-spacing:1px">● PEAK READY</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">HRV Monitoring</span>
+    <span class="ticker-item">VO2 Max Tracking</span>
+    <span class="ticker-item">Sleep Intelligence</span>
+    <span class="ticker-item">Stress Detection</span>
+    <span class="ticker-item">Recovery Score</span>
+    <span class="ticker-item">Strain Analysis</span>
+    <span class="ticker-item">Blood Oxygen</span>
+    <span class="ticker-item">Cardio Fitness</span>
+    <span class="ticker-item">HRV Monitoring</span>
+    <span class="ticker-item">VO2 Max Tracking</span>
+    <span class="ticker-item">Sleep Intelligence</span>
+    <span class="ticker-item">Stress Detection</span>
+    <span class="ticker-item">Recovery Score</span>
+    <span class="ticker-item">Strain Analysis</span>
+    <span class="ticker-item">Blood Oxygen</span>
+    <span class="ticker-item">Cardio Fitness</span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="section" id="products">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-tag">New Arrivals</div>
+      <div class="section-title">FEATURED GEAR</div>
+    </div>
+    <a href="#" class="section-link">All products →</a>
+  </div>
+
+  <div class="products-grid reveal">
+    <!-- Featured -->
+    <div class="product-card featured">
+      <div class="product-img-wrap p1" style="min-height: 520px;">
+        <div class="watch-svg">
+          <svg viewBox="0 0 240 360" xmlns="http://www.w3.org/2000/svg" style="max-height:380px">
+            <rect x="88" y="8" width="64" height="70" rx="10" fill="#0d1820"/>
+            <rect x="95" y="13" width="50" height="60" rx="8" fill="#152030"/>
+            <rect x="88" y="282" width="64" height="70" rx="10" fill="#0d1820"/>
+            <rect x="95" y="287" width="50" height="60" rx="8" fill="#152030"/>
+            <rect x="36" y="72" width="168" height="216" rx="42" fill="#0e1c28"/>
+            <rect x="38" y="74" width="164" height="212" rx="40" fill="url(#wg2)" stroke="rgba(0,240,160,0.25)" stroke-width="1.5"/>
+            <rect x="50" y="86" width="140" height="188" rx="32" fill="#060d14"/>
+            <circle cx="120" cy="160" r="64" fill="none" stroke="rgba(0,240,160,0.06)" stroke-width="24"/>
+            <circle cx="120" cy="160" r="64" fill="none" stroke="url(#arcGrad)" stroke-width="3" stroke-dasharray="322" stroke-dashoffset="70" stroke-linecap="round" transform="rotate(-90 120 160)"/>
+            <text x="120" y="148" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-family="Space Mono" font-size="8" letter-spacing="2">VO2 MAX</text>
+            <text x="120" y="178" text-anchor="middle" fill="#00f0a0" font-family="Bebas Neue" font-size="52" letter-spacing="2">54</text>
+            <text x="120" y="196" text-anchor="middle" fill="rgba(0,240,160,0.5)" font-family="Space Mono" font-size="7">ML/KG/MIN</text>
+            <rect x="196" y="130" width="9" height="28" rx="4.5" fill="#152030"/>
+            <defs>
+              <linearGradient id="wg2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1d3448"/>
+                <stop offset="100%" stop-color="#0e1f2e"/>
+              </linearGradient>
+              <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#00f0a0"/>
+                <stop offset="100%" stop-color="#00b8ff"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="product-overlay"></div>
+        <button class="product-quick-add">Quick Add to Cart</button>
+      </div>
+      <div class="product-meta">
+        <div class="product-name">Recuvo Pro X — Titanium Edition</div>
+        <div class="product-sub">HRV · VO2 Max · Sleep · ECG · Skin Temp</div>
+        <div class="product-price-row">
+          <div class="product-price">€349</div>
+          <span class="product-badge badge-new">New</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="product-card">
+      <div class="product-img-wrap p2" style="aspect-ratio:1">
+        <div class="watch-svg">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <rect x="76" y="4" width="48" height="48" rx="8" fill="#0d1f1a"/>
+            <rect x="76" y="148" width="48" height="48" rx="8" fill="#0d1f1a"/>
+            <rect x="30" y="50" width="140" height="100" rx="32" fill="#0f1e18"/>
+            <rect x="32" y="52" width="136" height="96" rx="30" fill="url(#wg3)" stroke="rgba(0,240,160,0.2)" stroke-width="1"/>
+            <rect x="42" y="62" width="116" height="76" rx="22" fill="#060f0c"/>
+            <text x="100" y="95" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-family="Space Mono" font-size="7" letter-spacing="2">HRV</text>
+            <text x="100" y="118" text-anchor="middle" fill="#00f0a0" font-family="Bebas Neue" font-size="40">82ms</text>
+            <defs>
+              <linearGradient id="wg3" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1a3028"/>
+                <stop offset="100%" stop-color="#0d1f18"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="product-overlay"></div>
+        <button class="product-quick-add">Quick Add</button>
+      </div>
+      <div class="product-meta">
+        <div class="product-name">Recuvo Air 2 — Sport</div>
+        <div class="product-sub">HRV · Sleep · Strain</div>
+        <div class="product-price-row">
+          <div class="product-price">€219</div>
+          <span class="product-badge badge-hot">🔥 Hot</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="product-card">
+      <div class="product-img-wrap p3" style="aspect-ratio:1">
+        <div class="watch-svg">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- ring form factor -->
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#1a0f1f" stroke-width="22"/>
+            <circle cx="100" cy="100" r="70" fill="none" stroke="url(#ringGrad)" stroke-width="4" stroke-dasharray="200" stroke-dashoffset="40" stroke-linecap="round"/>
+            <text x="100" y="94" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-family="Space Mono" font-size="7" letter-spacing="1">RECOVERY</text>
+            <text x="100" y="116" text-anchor="middle" fill="#ff3c6e" font-family="Bebas Neue" font-size="36">91%</text>
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff3c6e"/>
+                <stop offset="100%" stop-color="#ff8c42"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="product-overlay"></div>
+        <button class="product-quick-add">Quick Add</button>
+      </div>
+      <div class="product-meta">
+        <div class="product-name">Recuvo Ring Gen 3</div>
+        <div class="product-sub">Recovery · Sleep · HRV</div>
+        <div class="product-price-row">
+          <div class="product-price">€299</div>
+          <span class="product-badge badge-sale">−20%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="product-card">
+      <div class="product-img-wrap p4" style="aspect-ratio:1">
+        <div class="watch-svg">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- Chest strap icon -->
+            <rect x="30" y="80" width="140" height="40" rx="20" fill="#1f1c00" stroke="rgba(255,220,0,0.2)" stroke-width="1"/>
+            <circle cx="100" cy="100" r="20" fill="#2a2600"/>
+            <circle cx="100" cy="100" r="14" fill="#1a1600" stroke="rgba(255,220,0,0.3)" stroke-width="1"/>
+            <text x="100" y="105" text-anchor="middle" fill="#f0d000" font-family="Bebas Neue" font-size="14">ECG</text>
+            <polyline points="52,100 62,85 72,115 82,92 92,108 102,88 112,112 122,95 132,105 142,98 148,100" fill="none" stroke="rgba(240,208,0,0.6)" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="product-overlay"></div>
+        <button class="product-quick-add">Quick Add</button>
+      </div>
+      <div class="product-meta">
+        <div class="product-name">Recuvo Chest Strap Pro</div>
+        <div class="product-sub">ECG · Real-time HRV · Zone</div>
+        <div class="product-price-row">
+          <div class="product-price">€89</div>
+          <span class="product-badge badge-new">New</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE BAND -->
+<section class="feature-band" id="features">
+  <div class="feature-text reveal">
+    <div class="section-tag">Why Recuvo</div>
+    <div class="section-title">SCIENCE-<br>BACKED<br>PRECISION</div>
+    <p class="feature-desc">
+      Most trackers count steps. Recuvo reads your nervous system, cardiovascular response, and sleep architecture — then tells you exactly when to push and when to rest.
+    </p>
+    <ul class="feature-list">
+      <li>Clinical-grade HRV measurement with 1ms resolution</li>
+      <li>VO2 Max estimation validated against lab testing</li>
+      <li>5-stage sleep scoring including REM & Deep SWS</li>
+      <li>Daily readiness score powered by adaptive AI</li>
+      <li>Open API — sync with your coach, doctor, or apps</li>
+    </ul>
+  </div>
+
+  <div class="metrics-display reveal">
+    <div class="score-circle">
+      <div class="score-inner">
+        <div class="score-val">78</div>
+        <div class="score-lbl">HRV</div>
+      </div>
+    </div>
+    <div class="metrics-title">// Today's Biometric Report</div>
+
+    <div class="metric-row">
+      <div class="metric-row-header">
+        <span class="metric-name">VO2 Max</span>
+        <span class="metric-num" style="color:var(--accent2)">52.4</span>
+      </div>
+      <div class="metric-track">
+        <div class="metric-fill" style="width:78%; background: var(--accent2); animation-delay:0.2s"></div>
+      </div>
+    </div>
+
+    <div class="metric-row">
+      <div class="metric-row-header">
+        <span class="metric-name">Recovery Score</span>
+        <span class="metric-num" style="color:var(--accent)">92%</span>
+      </div>
+      <div class="metric-track">
+        <div class="metric-fill" style="width:92%; background: var(--accent); animation-delay:0.4s"></div>
+      </div>
+    </div>
+
+    <div class="metric-row">
+      <div class="metric-row-header">
+        <span class="metric-name">Sleep Score</span>
+        <span class="metric-num" style="color:#a78bfa">84</span>
+      </div>
+      <div class="metric-track">
+        <div class="metric-fill" style="width:84%; background: #a78bfa; animation-delay:0.6s"></div>
+      </div>
+    </div>
+
+    <div class="metric-row">
+      <div class="metric-row-header">
+        <span class="metric-name">Strain Load</span>
+        <span class="metric-num" style="color:var(--accent3)">14.2</span>
+      </div>
+      <div class="metric-track">
+        <div class="metric-fill" style="width:56%; background: var(--accent3); animation-delay:0.8s"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border); display:flex; justify-content:space-between;">
+      <div>
+        <div class="metric-name" style="margin-bottom:4px">Recommendation</div>
+        <div style="font-family:'Space Mono';font-size:11px;color:var(--accent)">● Peak Performance Day</div>
+      </div>
+      <div style="text-align:right">
+        <div class="metric-name" style="margin-bottom:4px">Body Battery</div>
+        <div style="font-family:'Bebas Neue';font-size:24px;color:var(--accent)">87%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" style="padding-bottom:0">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-tag">Shop by Goal</div>
+      <div class="section-title">FIND YOUR FIT</div>
+    </div>
+  </div>
+</section>
+
+<div class="categories-grid reveal">
+  <div class="cat-card">
+    <div style="width:100%;height:100%;background:linear-gradient(135deg,#0a1a2e,#1a3050,#0a1228);">
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:40px">
+        <svg viewBox="0 0 200 200" style="max-width:180px;opacity:0.8">
+          <circle cx="100" cy="80" r="30" fill="none" stroke="#00b8ff" stroke-width="2"/>
+          <line x1="100" y1="110" x2="100" y2="150" stroke="#00b8ff" stroke-width="2"/>
+          <line x1="100" y1="130" x2="75" y2="108" stroke="#00b8ff" stroke-width="2"/>
+          <line x1="100" y1="130" x2="125" y2="108" stroke="#00b8ff" stroke-width="2"/>
+          <line x1="100" y1="150" x2="80" y2="170" stroke="#00b8ff" stroke-width="2"/>
+          <line x1="100" y1="150" x2="120" y2="170" stroke="#00b8ff" stroke-width="2"/>
+          <circle cx="100" cy="80" r="4" fill="#00b8ff"/>
+          <!-- heart rate line -->
+          <polyline points="20,140 40,140 50,120 60,160 70,130 80,145 90,140 110,140 120,125 130,155 140,138 160,140 180,140" fill="none" stroke="rgba(0,184,255,0.4)" stroke-width="1.5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="cat-overlay"></div>
+    <div class="cat-content">
+      <div class="cat-tag">Category</div>
+      <div class="cat-name">ENDURANCE</div>
+      <div class="cat-count">12 products</div>
+    </div>
+  </div>
+
+  <div class="cat-card">
+    <div style="width:100%;height:100%;background:linear-gradient(135deg,#1a0a0e,#3a1020,#200810);">
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:40px">
+        <svg viewBox="0 0 200 200" style="max-width:180px;opacity:0.8">
+          <polygon points="100,20 120,75 180,75 133,110 152,165 100,130 48,165 67,110 20,75 80,75" fill="none" stroke="#ff3c6e" stroke-width="2"/>
+          <polygon points="100,50 113,88 152,88 122,110 133,148 100,125 67,148 78,110 48,88 87,88" fill="rgba(255,60,110,0.15)" stroke="none"/>
+          <circle cx="100" cy="100" r="6" fill="#ff3c6e"/>
+        </svg>
+      </div>
+    </div>
+    <div class="cat-overlay"></div>
+    <div class="cat-content">
+      <div class="cat-tag">Category</div>
+      <div class="cat-name">RECOVERY</div>
+      <div class="cat-count">8 products</div>
+    </div>
+  </div>
+
+  <div class="cat-card">
+    <div style="width:100%;height:100%;background:linear-gradient(135deg,#081a10,#103a1a,#061208);">
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:40px">
+        <svg viewBox="0 0 200 200" style="max-width:180px;opacity:0.8">
+          <!-- Moon/sleep -->
+          <path d="M130,60 Q80,60 60,100 Q40,140 80,160 Q120,180 150,155 Q100,150 95,110 Q90,70 130,60Z" fill="rgba(0,240,160,0.15)" stroke="#00f0a0" stroke-width="2"/>
+          <circle cx="150" cy="50" r="4" fill="#00f0a0" opacity="0.5"/>
+          <circle cx="160" cy="80" r="3" fill="#00f0a0" opacity="0.4"/>
+          <circle cx="170" cy="60" r="2" fill="#00f0a0" opacity="0.3"/>
+          <!-- Z's -->
+          <text x="60" y="50" fill="rgba(0,240,160,0.4)" font-family="Bebas Neue" font-size="24">Z</text>
+          <text x="80" y="35" fill="rgba(0,240,160,0.25)" font-family="Bebas Neue" font-size="18">Z</text>
+          <text x="95" y="24" fill="rgba(0,240,160,0.15)" font-family="Bebas Neue" font-size="14">Z</text>
+        </svg>
+      </div>
+    </div>
+    <div class="cat-overlay"></div>
+    <div class="cat-content">
+      <div class="cat-tag">Category</div>
+      <div class="cat-name">SLEEP</div>
+      <div class="cat-count">6 products</div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="section testimonials">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-tag">Community</div>
+      <div class="section-title">REAL RESULTS</div>
+    </div>
+    <a href="#" class="section-link">All reviews →</a>
+  </div>
+  <div class="testimonials-grid reveal">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">My VO2 Max went from 44 to 51 in 3 months — the AI coaching nudges actually work. Best tracker I've owned.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">MK</div>
+        <div>
+          <div class="testi-name">Marco K.</div>
+          <div class="testi-role">Triathlete · Hamburg</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">The HRV data helped me avoid overtraining before my marathon. Finished in 3:22 — a 14-minute PR. Recuvo was my secret weapon.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">SL</div>
+        <div>
+          <div class="testi-name">Sara L.</div>
+          <div class="testi-role">Marathon Runner · Berlin</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★☆</div>
+      <p class="testi-text">Sleep staging accuracy is unreal compared to my old tracker. I actually understand why I feel tired now. Game changer.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">TW</div>
+        <div>
+          <div class="testi-name">Tim W.</div>
+          <div class="testi-role">CrossFit Coach · Köln</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-banner">
+  <div class="section-tag" style="margin-bottom:16px">Stay in the loop</div>
+  <div class="section-title" style="margin-bottom:12px">JOIN THE LAB</div>
+  <p class="cta-sub">Early drops, science briefs & recovery intel — straight to your inbox.</p>
+  <div class="cta-form">
+    <input type="email" class="cta-input" placeholder="your@email.com">
+    <button class="cta-btn">Subscribe</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="nav-logo">RECU<span>VO</span></a>
+    <p class="footer-desc">Biometric intelligence for people who take their performance seriously. From elite athletes to curious humans.</p>
+  </div>
+  <div>
+    <div class="footer-col-title">Shop</div>
+    <ul class="footer-links">
+      <li><a href="#">Smartwatches</a></li>
+      <li><a href="#">Smart Rings</a></li>
+      <li><a href="#">Chest Straps</a></li>
+      <li><a href="#">Accessories</a></li>
+      <li><a href="#">Bundles</a></li>
+    </ul>
+  </div>
+  <div>
+    <div class="footer-col-title">Science</div>
+    <ul class="footer-links">
+      <li><a href="#">HRV Guide</a></li>
+      <li><a href="#">VO2 Max 101</a></li>
+      <li><a href="#">Sleep Science</a></li>
+      <li><a href="#">Recovery Lab</a></li>
+      <li><a href="#">Research</a></li>
+    </ul>
+  </div>
+  <div>
+    <div class="footer-col-title">Company</div>
+    <ul class="footer-links">
+      <li><a href="#">About Recuvo</a></li>
+      <li><a href="#">Careers</a></li>
+      <li><a href="#">Press</a></li>
+      <li><a href="#">Contact</a></li>
+      <li><a href="#">Affiliates</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <div class="footer-copy">© 2026 Recuvo GmbH. All rights reserved.</div>
+  <div class="footer-socials">
+    <a href="#" class="social-link">IG</a>
+    <a href="#" class="social-link">TW</a>
+    <a href="#" class="social-link">YT</a>
+    <a href="#" class="social-link">TK</a>
+  </div>
+</div>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let rx = 0, ry = 0, cx = 0, cy = 0;
+
+  document.addEventListener('mousemove', e => {
+    cx = e.clientX; cy = e.clientY;
+    cursor.style.left = cx + 'px';
+    cursor.style.top = cy + 'px';
+  });
+
+  function lerpRing() {
+    rx += (cx - rx) * 0.12;
+    ry += (cy - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(lerpRing);
+  }
+  lerpRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px';
+      cursor.style.height = '20px';
+      ring.style.width = '56px';
+      ring.style.height = '56px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px';
+      cursor.style.height = '12px';
+      ring.style.width = '36px';
+      ring.style.height = '36px';
+    });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
 </body>
 </html>
